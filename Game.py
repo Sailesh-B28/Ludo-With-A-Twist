@@ -21,8 +21,12 @@ class Game:
         self.board_object = Board()
 
         # create the player and computer using the same board
-        self.player_object = Player(self.board_object, player_id="p")
-        self.computer_object = Computer(self.board_object, player_id="c")
+        self.player_object = Player(self.board_object, player_id="player")
+        self.computer_object = Computer(self.board_object, player_id="computer")
+        
+        # tracks if either side needs to skip their next turn
+        self.player_skip_turn = False
+        self.computer_skip_turn = False
         
     def roll_dice(self):
         """This rolls two six-sided dice
@@ -112,4 +116,114 @@ class Game:
         Returns:
             None
         """
+        # title
+        print("\n* Ludo! *")
+        
+        # player picks their their token symbol
+        self.board_object.player_symbol = (
+            self.player_object.player_symbol_selection()
+            )
+        
+        # continue playing until someone wins
+        while self.check_winner() is None:
+            # display the board
+            self.board_object.GUI_board()
+            
+            ##### player turn #####
+            print("\n Player's Turn!")
+            
+            # check if the player needs to skip their turn
+            if self.player_skip_turn:
+                print("You have to skip your turn!")
+                
+                # reset so player can continue on the next turn
+                self.player_skip_turn = False
+
+            else:
+                # wait for player to roll dice
+                input("Roll the dice: ")
+                dice = self.roll_dice()
+                
+                # let player select a possible move
+                player_move = self.player_object.player_turn(dice)
+                
+                # apply the selected move (if you can)
+                if player_move is not None:
+                    
+                # apply_move returns True if the player has to skip their next turn
+                    self.player_skip_turn = self.board_object.apply_move("player", player_move)
+
+            # check whether the player won before the computer moves
+            if self.check_winner() is not None:
+                break
+
+            # display the updated board after the player's turn
+            self.board_object.GUI_board()
+            
+            ##### computer turn #####
+            print("\n Computer's Turn")
+
+            # check whether the computer needs to skip its turn
+            if self.computer_skip_turn:
+                print("The computer must skip this turn!")
+
+                # reset so the computer can play its next turn
+                self.computer_skip_turn = False
+
+            else:
+                # roll the dice for the computer
+                dice = self.roll_dice()
+                print(f"Computer rolled: {dice}")
+
+                # allow the computer to select the best possible move
+                computer_move = self.computer_object.computer_move_logic(dice)
+
+                # check whether the computer has a possible move
+                if computer_move is not None:
+
+                    # display the move selected by the computer
+                    print(f"Computer selected: {computer_move['description']}")
+
+                    # apply the move and check for a skip-turn space
+                    self.computer_skip_turn = self.board_object.apply_move("computer", computer_move)
+
+                else:
+                    print("The computer has no possible moves!")
+
+            # check whether the computer won
+            if self.check_winner() is not None:
+                break
+
+        ##### end of the game #####
+
+        # display the final board
+        self.board_object.GUI_board()
+
+        # determine the winner
+        winner = self.check_winner()
+
+        # announce the winner
+        print(f"\n{winner.upper()} WINS!")
+
+        # save the winner to the statistics file
+        self.write_to_file(winner)
+
+        # display the updated overall game statistics
+        print(self.game_stats())
+        
+
+
+def main():
+    """This creates and starts the Ludo game"""
+
+    # create an instance of the Game class
+    game = Game()
+
+    # start the game
+    game.play_game()
+
+
+# only run main() when Game.py is executed directly
+if __name__ == "__main__":
+    main()
         
