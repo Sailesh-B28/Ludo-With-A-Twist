@@ -79,8 +79,9 @@ class Player:
         print("\nAvailable moves:")
         
         # assign a number to each possible move, starting at 1
-        for index, move in enumerate(possible_moves, start=1):
-            print(f"{index}. {move}")
+        for index in range(len(possible_moves)):
+            move = possible_moves[index]
+            print(f"{index + 1}. {move}")
             
         # continue asking til player selects a move
         while True:
