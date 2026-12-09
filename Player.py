@@ -81,7 +81,7 @@ class Player:
         # assign a number to each possible move, starting at 1
         for index in range(len(possible_moves)):
             move = possible_moves[index]
-            print(f"{index + 1}. {move}")
+            print(f"{index + 1}. {move['description']}")
             
         # continue asking til player selects a move
         while True:
@@ -96,7 +96,7 @@ class Player:
                     selected_move = possible_moves[selection - 1]
                     
                     # confrim the player's selected move
-                    print(f"You selected move {selection}")
+                    print(f"You selected move {selected_move['description']}")
                     
                     # return move so Board can apply it
                     return selected_move
