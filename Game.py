@@ -141,7 +141,7 @@ class Game:
 
             else:
                 # wait for player to roll dice
-                input("Roll the dice: ")
+                input("Press Any Key To Roll The Dice ")
                 dice = self.roll_dice()
                 
                 # let player select a possible move

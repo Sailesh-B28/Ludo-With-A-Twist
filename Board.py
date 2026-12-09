@@ -92,11 +92,9 @@ class Board:
         if space==0 or space==self.board_size:
             return True
 
-        tile=self.special_tiles.move(space)
-        if tile.is_safe==True:
-            return True
-        else:
-            return False
+        if space in self.special_tiles:
+            return self.special_tiles[space].is_safe
+        return False
 
     def _simulate_single_step(self,start_pos,steps) -> tuple[int,bool,bool,bool]:
         """
@@ -142,7 +140,7 @@ class Board:
                   "captures", "is_safe", "risk", and "skip_turn".
         """
         opp="computer" if player_id=="player" else "player"
-        opp_positions= list(self.postions[opp]) # copies oppenent positions
+        opp_positions= list(self.positions[opp]) # copies oppenent positions
         my_positions=list(self.positions[player_id]) # copies current player positions
 
         captures= False
@@ -302,6 +300,8 @@ class Board:
         computer_home=0
         for c in self.positions["computer"]:
             computer_home+=1
+
+        print(f"\nHome Base (0): {self.player_symbol}={player_home} | C={computer_home}")
 
         for space in range(1, self.board_size + 1):
             tokens = []
