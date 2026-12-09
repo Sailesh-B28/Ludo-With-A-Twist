@@ -50,4 +50,66 @@ class Game:
             file.write(f"{text}\n")
     
     def game_stats(self):
-        """"""
+        """This calculates the total player and computer wins
+        
+        Returns:
+            a string(str) containing the overal game stats
+        """
+        # initalize win counters
+        player_wins = 0
+        computer_wins = 0
+        
+        try:
+            # open the file containing previous game results
+            with open(self.output_file, "r") as file:
+                # update counters
+                for line in file:
+                    result = line.strip()
+                    
+                    if result == "Player":
+                        player_wins += 1
+                    elif result == "Computer":
+                        computer_wins += 1
+                        
+        except FileNotFoundError:
+            pass
+
+        # calculate the total number of completed games
+        total_games = player_wins + computer_wins
+        
+        # return the formatted game stats
+        return (
+            f"\n *** GAME STATISTICS ***\n"
+            f"Player Wins: {player_wins}\n"
+            f"Computer Wins: {computer_wins}\n"
+            f"Total Games Played: {total_games}\n"
+            )
+        
+    def check_winner(self):
+        """This checks whether the player or computer has won
+        
+        Returns:
+            a string(str) identifying a winner, or None
+        """
+        # get positions current position of both sides' tokens
+        player_positions = self.board_object.player_location()
+        computer_positions = self.board_object.computer_location()
+        
+        # check whether both player tokens reached the finish
+        if all(position == 30 for position in player_positions):
+            return "Player"
+        
+        # check whether both computer tokens reached the finish
+        if all(position == 30 for position in computer_positions):
+            return "Computer"
+        
+        # if neither have won yet
+        return None
+    
+    def play_game(self):
+        """This manages the main game loop and alternate turns
+        
+        Returns:
+            None
+        """
+        
