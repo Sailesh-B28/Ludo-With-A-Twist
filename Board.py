@@ -127,15 +127,204 @@ class Board:
         #If it's a normal tile...
         return (target,True, False, False)
 
+    def _build_move_dict(self, player_id, actions, description)->dict:
+        """
+        This method is a helper method for get_possible_moves(), which is used in Player.py and Computer.py.
+
+        Args:
+            player_id(str): current player key ("player" or "computer")
+            actions(list): list of (token_id, steps) tuples for the move.
+            description(str): Human-readable label shown in the player's menu
+
+        
+        Returns:
+            dict: It contains the following keys:  "description", "actions", "destination", "is_winning",
+                  "captures", "is_safe", "risk", and "skip_turn".
+        """
+        opp="computer" if player_id=="player" else "player"
+        opp_positions= list(self.postions[opp]) # copies oppenent positions
+        my_positions=list(self.positions[player_id]) # copies current player positions
+
+        captures= False
+        is_safe_landing= False
+        is_winning= False
+        risk= False
+        skip_turn= False
+        last_destination= 0
+
+        # Simulate each step in the move plan
+        for token_id, steps in actions:
+            desination,is_valid,safe,skip=self._simulate_single_step(my_positions[token_id],steps)
+            my_positions[token_id]=desination
+            last_destination=desination
+
+            if safe:
+                is_safe_landing= True
+            if skip:
+                skip_turn= True
+
+            # Checking if move  captures an oppenent token
+            if 1<=desination<self.board_size and not safe and desination in opp_positions:
+                captures=True
+                # It checks each of the opponent's two tokens, and if one is sitting on destination, it sets that token's position back to 0 (Home Base).
+                for i in range(len(opp_positions)):
+                    if opp_positions[i]==desination:
+                        opp_positions[i]=0
+
+        # Checking if both tokens reached space 30
+        if my_positions[0]==self.board_size and my_positions[1]==self.board_size:
+            is_winning= True
+
+        # Checking if any token ends 1..6 spaces ahead of an opponent (capture risk)
+        for pos in my_positions:
+            if 1 <= pos < self.board_size and not self.is_safe_space(pos):
+                for opp_pos in opp_positions:
+                    if 1 <= opp_pos < pos and (pos - opp_pos) <= 6:
+                        risk = True
+
+        return {
+            "description": description,
+            "actions": actions,
+            "destination": last_destination,
+            "is_winning": is_winning,
+            "captures": captures,
+            "is_safe": is_safe_landing,
+            "risk": risk,
+            "skip_turn": skip_turn,
+        }
+
+    def get_possible_moves(self,player_id,dice)->list:
+        """
+        This method generates all legal Combine and Split move options for a dice roll
+
+        Args:
+            player_id(str): current player key ("player" or "computer"
+            dice(list): 2 integers representing the dice rolled.
+
+        Returns:
+            list: Valid move dictionaries (through _build_move_dict), or an empty list if no legal moves exist.
+        """
+        positions= self.positions[player_id]
+        d1,d2=dice
+        moves=[]
+
+        # Option 1: Combine both dice onto 1 token
+        combined=d1+d2
+        for token_id in (0,1):
+            destination, valid,is_safe,skip_turn = self._simulate_single_step(positions[token_id], combined)
+            if valid:
+                description=f"Combine ({d1}+{d2}={combined}) on Token {token_id + 1}"
+                moves.append(self._build_move_dict(player_id,[(token_id,combined)],description))
+
+        # Option 2: Split dice across 2 seperate tokens
+        seen= set() # ensures that the player doesn't see the exact same move listed twice in their menu
+        for first_die, second_die in [(d1,d2),(d2,d1)]:
+            for t1 in (0,1): # where t1 is token 1
+                destination1,valid1,is_safe1,skip1=self._simulate_single_step(positions[t1],first_die)
+                if not valid1: # skips if the first token can't legally move first_die
+                    continue
+
+                has_second=False # used for tracking if the second die can be used
+                for t2 in (0,1):
+                    if t1==t2:
+                        continue
+                    destination2,valid2,is_safe2,skip2=self._simulate_single_step(positions[t2],second_die)
+                    if valid2: # if both tokens can move
+                        has_second=True
+                        pair= sorted([f"{t1}:{first_die}", f"{t2}:{second_die}"])  # Sort both token moves
+                        signature=f"{pair[0]},{pair[1]}"  # Combine into a single string ID
+                        if signature not in seen: # only adds to seen if this exact split doesn't exist in the set.
+                            seen.add(signature)
+                            description=f"Split: Token {t1 + 1} moves {first_die}, Token {t2 + 1} moves {second_die}"
+                            moves.append(self._build_move_dict(player_id, [(t1, first_die), (t2, second_die)], description))
+               
+                # Allow moving just 1 token if the second die has no legal move
+                if not has_second: 
+                    signature=f"{t1}:{first_die}" # Create single-action string ID
+                    if signature not in seen:
+                        seen.add(signature)
+                        description=f"Move Token {t1 + 1} by {first_die} (second die {second_die} unusable)"
+                        moves.append(self._build_move_dict(player_id, [(t1, first_die)], description))
+
+        return moves # returns all legal move dictionaries
+
+    def apply_move(self, player_id, move)->bool:
+        """
+        This method executes the chosen move on the board and resolves any captures.
+
+        Args:
+            player_id(str): current player key ("player" or "computer"
+            move(dict or None): Selected move dictionary from get_possible_moves()
+        
+        Returns:
+            bool: Returns True if the player landed on Skip_Turn and skips their next turn, else False.
+        """
+        if not move: # if a move is not available
+            return False
+
+        opp = "computer" if player_id == "player" else "player"
+        skip_next=False # Tracks whether player skips their next turn
+
+        for token_id, steps in move["actions"]:
+            curr=self.positions[player_id][token_id] #token's current space
+            new_pos, valid, is_safe, skip_turn = self._simulate_single_step(curr, steps)
+            if not valid:
+                continue
+
+            self.positions[player_id][token_id]=new_pos
+            print(f"{player_id.capitalize()} Token {token_id + 1}: {curr} -> {new_pos}")
+
+            if skip_turn: # token lands on a Skip_turn space..
+                skip_next=True
+                print(f"* {player_id.capitalize()} landed on Skip_Turn and will skip next turn!")
+
+            # Checking for opponent capture if token landed on an active, non-safe space
+            if 1 <= new_pos < self.board_size and not is_safe:
+                for opp_token_id in range(len(self.positions[opp])):
+                    if self.positions[opp][opp_token_id] == new_pos:
+                        self.positions[opp][opp_token_id] = 0 # sent the captured token back to home base
+                        print(f"* CAPTURED! {opp.capitalize()} Token {opp_token_id + 1} sent back to 0!")
+
+
+        return skip_next
+
     def GUI_board(self):
+        """
+        This method creates the GUI for this game.
+
+        Returns:
+            None: It will print the board with 30 spaces and the home base token count.
+        """
+        player_home=0
+        for p in self.positions["player"]:
+            player_home+=1
+
+        computer_home=0
+        for c in self.positions["computer"]:
+            computer_home+=1
+
         for space in range(1, self.board_size + 1):
             tokens = []
 
             for i in range(2):
-                if self.positions["p"][i] == space:
-                    tokens.append(f"P{i + 1}")
+                if self.positions["player"][i] == space:
+                    tokens.append(f"{self.player_symbol}{i+1}")
 
-                if self.positions["c"][i] == space:
+                if self.positions["computer"][i] == space:
                     tokens.append(f"C{i + 1}")
 
-            print(space, tokens)
+            special_labels=""
+            if space==self.board_size:
+                special_labels=" [FINISH/END]"
+            elif space in self.special_tiles:
+                tile=self.special_tiles[space]
+                if isinstance(tile,Special_Spaces.Catapault):
+                    special_labels=" [CATAPAULT]"
+                elif isinstance(tile,Special_Spaces.Obstecle):
+                    special_labels=" [OBSTECLE]"
+                elif isinstance(tile,Special_Spaces.Safety_Space):
+                    special_labels=" [SAFE SPACE]"
+                elif isinstance(tile,Special_Spaces.Skip_Turn):
+                    special_labels=" [SKIP]"
+
+            print(f"{space}: {tokens}{special_labels}")
