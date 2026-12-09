@@ -1,0 +1,11 @@
+1, Safety_Space
+5, Catapault
+8, Obstecle
+10, Safety_Space
+12, Skip_Turn
+15, Catapault
+18, Obstecle
+20, Safety_Space
+23, Skip_Turn
+25, Catapault
+28, Obstecle
