@@ -1,3 +1,5 @@
+import re
+
 class Player:
     """This represents the human player in the Ludo game.
     
@@ -29,8 +31,9 @@ class Player:
         while True:
             symbol = input("Choose a letter for your token: ").strip().upper()
             
-            # make sure symbol is single letter and not C, since C is reserved for the computer
-            if len(symbol) == 1 and symbol.isalpha() and symbol != "C":
+            # make sure symbol is single letter thats not C
+            if re.fullmatch(r"[ABD-Z]", symbol):
+                
                 # update player's token symbol
                 self.token_symbol = symbol
                 
