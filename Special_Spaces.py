@@ -100,7 +100,7 @@ class Obstecle(Special_Spaces):
                                   token_movement, is_safe, skip_turn
         """
 
-        new_pos=min(1,current_pos+self.token_movement) # Floor at 1
+        new_pos=max(1,current_pos+self.token_movement) # Floor at 1
         return (new_pos, self.is_safe,self.skip_turn)
 
 class Safety_Space(Special_Spaces):
