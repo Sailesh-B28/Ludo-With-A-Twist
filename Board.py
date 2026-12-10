@@ -117,7 +117,7 @@ class Board:
             return (self.board_size, False, True, False)
 
         target=min(self.board_size,start_pos+steps) # cap movement at 30
-        tile=self.special_tiles[target] # this will used for check for special tile
+        tile=self.special_tiles.get(target) # this will used for check for special tile
         if tile is not None:
             final_pos, is_safe, skip_turn = tile.move(target)
             return (final_pos,True,is_safe,skip_turn)
@@ -184,6 +184,7 @@ class Board:
             "description": description,
             "actions": actions,
             "destination": last_destination,
+            "resulting_positions": my_positions,
             "is_winning": is_winning,
             "captures": captures,
             "is_safe": is_safe_landing,
@@ -295,11 +296,13 @@ class Board:
         """
         player_home=0
         for p in self.positions["player"]:
-            player_home+=1
+            if p == 0:
+                player_home+=1
 
         computer_home=0
         for c in self.positions["computer"]:
-            computer_home+=1
+            if c == 0:
+                computer_home+=1
 
         print(f"\nHome Base (0): {self.player_symbol}={player_home} | C={computer_home}")
 

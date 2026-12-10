@@ -50,7 +50,7 @@ class Player:
             token_position: the token's current position
             
         Returns:
-            the number of spaces remaining (bool)
+            the number of spaces remaining (int)
         """
         # subtract the token's position from the finish space
         return max(0, self.FINISH_SPACE - token_position)
