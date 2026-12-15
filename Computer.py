@@ -7,16 +7,18 @@ class Computer:
         
     FINISH_SPACE = 30
 
-    def __init__(self, board, player_id="computer"):
+    def __init__(self, board, player_id="computer", token_symbol="C"):
         """
         This initializes the computer player.
         
         Args:
             board: The Board object used to retrieve possible moves.
             player_id: Identifier for the computer player.
+            token_symbol: It represents the computer's token symbol
         """
         self.board = board
         self.player_id = player_id
+        self.token_symbol = token_symbol
 
     def computer_possible_moves(self, dice):
         """
@@ -116,3 +118,12 @@ class Computer:
         """
         possible_moves = self.computer_possible_moves(dice)
         return self.computer_token_selection(possible_moves)
+
+    def __str__(self):
+        """
+        This method return the computer's token Symbol
+                
+        Returns:
+            str: returns the computer's token symbol
+        """
+        return self.token_symbol

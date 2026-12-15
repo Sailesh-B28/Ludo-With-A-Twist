@@ -108,12 +108,12 @@ class Player:
                 print("Please enter a number")
                 
     def __str__(self):
-        """This returns a string representing the player
+        """This method return the player's token Symbol
         
         Returns:
-            a string(str) containing the player's token symbol
+            str: returns the player's token symbol
         """
-        return f"Player (Token: {self.token_symbol})"
+        return self.token_symbol
         
         
         

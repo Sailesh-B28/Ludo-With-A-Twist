@@ -5,16 +5,18 @@ class Board:
     This Board Class represents the GUI component of the game, where
     it manages token positions, special spaces, captures, and board display.
     """
-    def __init__(self, layout_file="special_spaces.txt"):
+    def __init__(self, layout_file="special_spaces.txt", player=None, computer=None):
         """
         This constructor initializes the Board object.
 
         Args:
             layout_file(str): Filename of the special spaces text file, where each row in this file is in the format: space_number, special_space_class_name
-        
+            player(Player): When str is called on this Player object, it will return their token symbol
+            computer(Computer): When str is called on this Computer object, it will return their token symbol
         """
         self.board_size = Special_Spaces.LAST_FINISH_SPACE # Total Spaces
-        self.player_symbol="P" # It will be updated when Player chooses their symbol
+        self.player=player
+        self.computer=computer
         # Currently both the player and computer positions are at the Home Base
         self.positions = {
             "player": [0,0],
@@ -307,17 +309,19 @@ class Board:
             if c == 0:
                 computer_home+=1
 
-        print(f"\nHome Base (0): {self.player_symbol}={player_home} | C={computer_home}")
+        print("\n" + "-" * 40)
+        print("Home Base:")
+        print(f"\t{self.player}: [{player_home}]")
+        print(f"\t{self.computer}: [{computer_home}]")
+        print("-" * 40)
 
         for space in range(1, self.board_size + 1):
             tokens = []
 
-            for i in range(2):
-                if self.positions["player"][i] == space:
-                    tokens.append(f"{self.player_symbol}{i+1}")
+            player_tokens= [f"{self.player}{i + 1}" for i in range(len(self.positions["player"])) if self.positions["player"][i] == space] # checking if player tokens are at this space
+            computer_tokens= [f"{self.computer}{i + 1}" for i in range(len(self.positions["computer"])) if self.positions["computer"][i] == space] # checking if computer tokens are at this space
 
-                if self.positions["computer"][i] == space:
-                    tokens.append(f"C{i + 1}")
+            tokens=player_tokens+computer_tokens # Combining both player and computer tokens at this space
 
             special_labels=""
             if space==self.board_size:
@@ -334,3 +338,5 @@ class Board:
                     special_labels=" [SKIP]"
 
             print(f"{space}: {tokens}{special_labels}")
+        print("-" * 40)
+        

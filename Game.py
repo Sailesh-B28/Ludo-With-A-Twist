@@ -23,6 +23,10 @@ class Game:
         # create the player and computer using the same board
         self.player_object = Player(self.board_object, player_id="player")
         self.computer_object = Computer(self.board_object, player_id="computer")
+
+        # So that Board.py can call Player's and Computer's __str__()
+        self.board_object.player = self.player_object
+        self.board_object.computer = self.computer_object
         
         # tracks if either side needs to skip their next turn
         self.player_skip_turn = False
@@ -117,12 +121,12 @@ class Game:
             None
         """
         # title
-        print("\n* Ludo! *")
+        print("\nWelcome to Ludo (with a twist)!")
+        input("Press Enter to start...")
         
         # player picks their their token symbol
-        self.board_object.player_symbol = (
-            self.player_object.player_symbol_selection()
-            )
+
+        self.player_object.player_symbol_selection()
         
         # continue playing until someone wins
         while self.check_winner() is None:
@@ -130,11 +134,11 @@ class Game:
             self.board_object.GUI_board()
             
             ##### player turn #####
-            print("\n Player's Turn!")
+            print("\n --- Player's Turn! ---")
             
             # check if the player needs to skip their turn
             if self.player_skip_turn:
-                print("You have to skip your turn!")
+                print("Your turn is SKIPPED!")
                 
                 # reset so player can continue on the next turn
                 self.player_skip_turn = False
@@ -161,11 +165,11 @@ class Game:
             self.board_object.GUI_board()
             
             ##### computer turn #####
-            print("\n Computer's Turn")
+            print("\n --- Computer's Turn! ---")
 
             # check whether the computer needs to skip its turn
             if self.computer_skip_turn:
-                print("The computer must skip this turn!")
+                print("Computer's Turn is SKIPPED!")
 
                 # reset so the computer can play its next turn
                 self.computer_skip_turn = False
