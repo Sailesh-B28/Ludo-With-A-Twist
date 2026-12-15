@@ -282,17 +282,20 @@ class Board:
                 skip_next=True
                 print(f"* {player_id.capitalize()} landed on Skip_Turn and will skip next turn!")
 
-            
-            landing_space=0 # This will calculate space number landed on from dice roll
-            if curr==0: # if token is starting from Home Base
-                landing_space = 1 # The token enters at space 1
-            else:
-                landing_space = min(self.board_size, curr + steps) # caps at 30
+            # Announce when a token lands on a Catapult or Obstacle
+            if curr != 0:
+                target = min(self.board_size, curr + steps)
+                tile = self.special_tiles.get(target)
 
-            # Checking if a Catapult or Obstacle shifted the token from landing_space
-            if curr > 0 and new_pos != landing_space: # It checks if a Catapult or Obstecle shifted the token from its initial landing space
-                result="CATAPAULT (+4)" if new_pos>landing_space else "OBSTECLE (-4)"
-                print(f"* {player_id.capitalize()} landed on {landing_space}[{result}] -> shifted to {new_pos}!")
+                if isinstance(tile, Special_Spaces.Catapault):
+                    print(f"* {player_id.capitalize()} Token {token_id + 1} landed on a Catapult at space {target}!")
+                    print(f"* Token moved forward to space {new_pos}.")
+
+                elif isinstance(tile, Special_Spaces.Obstecle):
+                    print(f"* {player_id.capitalize()} Token {token_id + 1} landed on an Obstacle at space {target}!")
+                    print(f"* Token moved backward to space {new_pos}.")
+     
+
 
             # Checking for opponent capture if token landed on an active, non-safe space
             if 1 <= new_pos < self.board_size and not is_safe:
