@@ -381,12 +381,12 @@ class Board:
             # Find the player tokens on this space
             for i in range(len(self.positions["player"])):
                 if self.positions["player"][i] == space:
-                    tokens.append(f"{self.player}{i + 1}")
+                    tokens.append(f"[{self.player}{i + 1}]")
 
             # Find the computer tokens on this space
             for i in range(len(self.positions["computer"])):
                 if self.positions["computer"][i] == space:
-                    tokens.append(f"{self.computer}{i + 1}")
+                    tokens.append(f"[{self.computer}{i + 1}]")
 
             label = ""
             tile = self.special_tiles.get(space)
