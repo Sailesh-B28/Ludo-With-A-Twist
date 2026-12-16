@@ -131,7 +131,7 @@ class Game:
         # continue playing until someone wins
         while self.check_winner() is None:
             # display the board
-            self.board_object.GUI_board()
+            self.board_object.GUI_board(snake=True)
             
             ##### player turn #####
             print("\n --- Player's Turn! ---")
@@ -162,7 +162,7 @@ class Game:
                 break
 
             # display the updated board after the player's turn
-            self.board_object.GUI_board()
+            self.board_object.GUI_board(snake=True)
             
             ##### computer turn #####
             print("\n --- Computer's Turn! ---")
@@ -201,7 +201,7 @@ class Game:
         ##### end of the game #####
 
         # display the final board
-        self.board_object.GUI_board()
+        self.board_object.GUI_board(snake=True)
 
         # determine the winner
         winner = self.check_winner()

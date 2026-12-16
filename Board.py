@@ -307,13 +307,17 @@ class Board:
 
         return skip_next
 
-    def GUI_board(self):
+    def GUI_board(self, snake=False):
         """
         This method creates the GUI for this game.
 
         Returns:
             None: It will print the board with 30 spaces and the home base token count.
         """
+        if snake:
+            self.snake_board()
+            return
+        
         player_home=0
         for p in self.positions["player"]:
             if p == 0:
@@ -354,4 +358,71 @@ class Board:
 
             print(f"{space}: {tokens}{special_labels}")
         print("-" * 40)
+
+    def snake_board(self, columns=6):
+        """
+        Displays the board in a snake-shaped layout with
+        token positions and abbreviated special spaces.
+
+        """
+
+        print("\n" + "=" * 77)
+        print("LUDO WITH A TWIST")
+        print("Home Base:")
+        print(f"{self.player}: {self.positions['player'].count(0)}")
+        print(f"{self.computer}: {self.positions['computer'].count(0)}")
+        print("=" * 77)
+
+        cells = []
+
+        for space in range(1, self.board_size + 1):
+            tokens = []
+
+            # Find the player tokens on this space
+            for i in range(len(self.positions["player"])):
+                if self.positions["player"][i] == space:
+                    tokens.append(f"{self.player}{i + 1}")
+
+            # Find the computer tokens on this space
+            for i in range(len(self.positions["computer"])):
+                if self.positions["computer"][i] == space:
+                    tokens.append(f"{self.computer}{i + 1}")
+
+            label = ""
+            tile = self.special_tiles.get(space)
+
+            # Abbreviate the special spaces
+            if space == self.board_size:
+                label = "END"
+            elif isinstance(tile, Special_Spaces.Catapault):
+                label = "CAT"
+            elif isinstance(tile, Special_Spaces.Obstecle):
+                label = "OBS"
+            elif isinstance(tile, Special_Spaces.Safety_Space):
+                label = "SAFE"
+            elif isinstance(tile, Special_Spaces.Skip_Turn):
+                label = "SKIP"
+
+            cell = f"{space} {label} {' '.join(tokens)}"
+            cells.append(cell.strip())
+
+        # Separate the spaces into rows
+        rows = [cells[i:i + columns]
+                for i in range(0, len(cells), columns)]
+
+        # Reverse every other row to create a snake shape
+        for i in range(len(rows)):
+            row = rows[i] if i % 2 == 0 else rows[i][::-1]
+
+            print("-" * (columns * 19 + 1))
+            print("|" + "|".join(f"{cell:^18}" for cell in row) + "|")
+
+        print("-" * (columns * 19 + 1))
+
+        # Explain the special space abbreviations
+        print("CAT = Catapult (+4 spaces)")
+        print("OBS = Obstacle (-4 spaces)")
+        print("SAFE = Safe Space")
+        print("SKIP = Skip Next Turn")
+        print("END = Finish")
         
