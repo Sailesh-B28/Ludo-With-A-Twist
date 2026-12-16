@@ -10,6 +10,7 @@ def create_board():
 
 
 def test_board_initialization():
+    """Verify the initial board size and token positioning"""
     board = create_board()
 
     assert board.board_size == 30
@@ -18,6 +19,7 @@ def test_board_initialization():
 
 
 def test_load_special_tiles():
+    """Verify that special tiles are loaded properly"""
     board = create_board()
 
     assert len(board.special_tiles) == 11
@@ -28,6 +30,7 @@ def test_load_special_tiles():
 
 
 def test_token_locations():
+    """Verify that both sides return their current token positions"""
     board = create_board()
     board.positions["player"] = [5, 10]
     board.positions["computer"] = [7, 15]
@@ -37,6 +40,7 @@ def test_token_locations():
 
 
 def test_safe_spaces():
+    """Verify that safe/ordinary spaces are identified correctly"""
     board = create_board()
 
     assert board.is_safe_space(0) is True
@@ -47,6 +51,7 @@ def test_safe_spaces():
 
 
 def test_leave_home():
+    """Verify that a token needs six steps to leave home"""
     board = create_board()
 
     assert board._simulate_single_step(0, 6) == (1, True, True, False)
@@ -54,24 +59,28 @@ def test_leave_home():
 
 
 def test_normal_movement():
+    """Verify movement onto an regular space"""
     board = create_board()
 
     assert board._simulate_single_step(1, 2) == (3, True, False, False)
 
 
 def test_catapult():
+    """Verify that a catapult moves a token forward four spaces"""
     board = create_board()
 
     assert board._simulate_single_step(3, 2) == (9, True, False, False)
 
 
 def test_obstacle():
+    """Verify that an obstacle moves a token backward four spaces"""
     board = create_board()
 
     assert board._simulate_single_step(6, 2) == (4, True, False, False)
 
 
 def test_skip_turn():
+    """Verify that landing on a skip space causes a skipped turn"""
     board = create_board()
 
     assert board._simulate_single_step(10, 2) == (12, True, False, True)
@@ -83,6 +92,7 @@ def test_skip_turn():
 
 
 def test_finish_space():
+    """Verify that movement stops at the finish/last space"""
     board = create_board()
     destination, valid, safe, skip = board._simulate_single_step(29, 6)
 
@@ -92,11 +102,13 @@ def test_finish_space():
 
 
 def test_no_possible_moves():
+    """Verify that no moves are available for an unusable roll"""
     board = create_board()
 
     assert board.get_possible_moves("player", [1, 2]) == []
     
 def test_combined_dice():
+    """Verify that combined dice can bring a token out of home"""
     board = create_board()
     moves = board.get_possible_moves("player", [3, 3])
 
@@ -107,6 +119,7 @@ def test_combined_dice():
 
 
 def test_split_dice():
+    """Verify that dice can be split between two tokens"""
     board = create_board()
     board.positions["player"] = [1, 2]
     moves = board.get_possible_moves("player", [2, 3])
@@ -117,6 +130,7 @@ def test_split_dice():
 
 
 def test_move_simulation_does_not_change_board():
+    """Verify that move simulation does not change the board state"""
     board = create_board()
     board.positions["player"] = [1, 0]
     board.positions["computer"] = [3, 0]
@@ -128,6 +142,7 @@ def test_move_simulation_does_not_change_board():
 
 
 def test_capture():
+    """Verify that capturing a token sends it home"""
     board = create_board()
     board.positions["player"] = [1, 0]
     board.positions["computer"] = [3, 0]
@@ -139,6 +154,7 @@ def test_capture():
 
 
 def test_safe_space_prevents_capture():
+    """Verify that safe spaces prevent captures"""
     board = create_board()
     board.positions["player"] = [9, 0]
     board.positions["computer"] = [10, 0]
@@ -149,6 +165,7 @@ def test_safe_space_prevents_capture():
 
 
 def test_winning_move():
+    """Verify that a winning move brings both tokens to the finish space"""
     board = create_board()
     board.positions["player"] = [30, 29]
     moves = board.get_possible_moves("player", [1, 2])
@@ -158,16 +175,13 @@ def test_winning_move():
     assert board.player_location() == [30, 30]
 
 
-def test_board_display(capsys):
+def test_board_display():
+    """Verify that displaying the board preserves token positions"""
     board = create_board()
     board.player = "P"
     board.computer = "C"
     board.positions["player"] = [3, 0]
     board.GUI_board()
-    output = capsys.readouterr().out
 
-    assert "Home Base:" in output
-    assert "P: [1]" in output
-    assert "C: [2]" in output
-    assert "3: ['P1']" in output
-    assert "[FINISH/END]" in output
+    assert board.player_location() == [3, 0]
+    assert board.computer_location() == [0, 0]

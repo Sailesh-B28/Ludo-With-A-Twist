@@ -43,9 +43,8 @@ The second candidate scores higher. The algorithm compares these and all other l
 
 ### Attribution and testing evidence
 
-- Attribution record: **(placeholder for .csv file)**
+- Attribution record: [Contributions.csv] (Contributions.csv)
 - Testing: `test_board.py` contains Board tests; `test_computer.py` contains computer tests (shown in teammate screenshots). Place both in the project folder and run `python -m pytest -v` after installing pytest with `python -m pip install pytest` if needed.
-- Testing evidence: **manual interaction cases**
 - Manual testing: We tested token movement, Catapult and Obstacle spaces, bracketed tokens, and the snake-shaped board layout. We also manually placed all four tokens on the same space to check that the board automatically adjusts its spacing and remains aligned.
 
 ### Known limitations
