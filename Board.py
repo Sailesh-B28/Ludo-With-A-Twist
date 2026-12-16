@@ -410,14 +410,16 @@ class Board:
         rows = [cells[i:i + columns]
                 for i in range(0, len(cells), columns)]
 
+        cell_width = max(18, max(len(cell) for cell in cells))
+
         # Reverse every other row to create a snake shape
         for i in range(len(rows)):
             row = rows[i] if i % 2 == 0 else rows[i][::-1]
 
-            print("-" * (columns * 19 + 1))
-            print("|" + "|".join(f"{cell:^18}" for cell in row) + "|")
+            print("-" * (columns * 28 + 1))
+            print("|" + "|".join(f"{cell:^27}" for cell in row) + "|")
 
-        print("-" * (columns * 19 + 1))
+        print("-" * (columns * 28 + 1))
 
         # Explain the special space abbreviations
         print("CAT = Catapult (+4 spaces)")
