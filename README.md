@@ -46,6 +46,7 @@ The second candidate scores higher. The algorithm compares these and all other l
 - Attribution record: **(placeholder for .csv file)**
 - Testing: `test_board.py` contains Board tests; `test_computer.py` contains computer tests (shown in teammate screenshots). Place both in the project folder and run `python -m pytest -v` after installing pytest with `python -m pip install pytest` if needed.
 - Testing evidence: **manual interaction cases**
+- Manual testing: We tested token movement, Catapult and Obstacle spaces, bracketed tokens, and the snake-shaped board layout. We also manually placed all four tokens on the same space to check that the board automatically adjusts its spacing and remains aligned.
 
 ### Known limitations
 
@@ -91,6 +92,10 @@ Your goal is to get both of your tokens to space **30** before the computer does
 4. Enter the number of the move you want to make
 5. Watch the computer take its turn automatically
 6. Keep playing until someone wins!
+
+The game uses a snake-shaped board with 30 spaces arranged in five rows of six. The board updates after each turn to display the current positions of the player and computer tokens.  
+
+Tokens are enclosed in square brackets, such as [P1] and [C1], to make them easier to identify. The board automatically adjusts its spacing when multiple tokens occupy the same space. Special spaces are abbreviated, and a legend is displayed underneath the board to explain what each abbreviation means.
 
 ### Understanding your moves
 
@@ -172,6 +177,8 @@ The project is written entirely in Python and uses object-oriented programming t
 - Regular expressions and input validation
 - Exception handling and file I/O
 - F-strings and special methods such as `__str__()`
+- Conditional expressions
+- Optional parameters and keyword arguments
 
 ## Current Limitations
 
@@ -179,6 +186,7 @@ The project is written entirely in Python and uses object-oriented programming t
 - Only single-player gameplay against the computer is supported
 - The computer evaluates its current moves rather than planning several turns ahead
 - The game must be launched from the project folder to locate its data files using the default paths
+- The game is best played with an expanded terminal window. Smaller terminal windows may cause the board to wrap onto multiple lines. Expanding the terminal or decreasing the font size can help the board display properly.
 
 ## Meet the Team
 
