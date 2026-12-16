@@ -1,6 +1,7 @@
 from Board import Board
 import Special_Spaces
 
+"""This tests Board.py and Special_Spaces.py"""
 
 def create_board():
     """Creates a new board for each test"""
