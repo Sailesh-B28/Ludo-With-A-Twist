@@ -25,7 +25,7 @@ Press Enter to start, choose `P` as your token letter, and press Enter to roll. 
 | Human versus computer | Start a game and observe alternating turns |
 | Two dice, combined or split | With both tokens active, inspect the numbered move menu |
 | Home-base entry and 30-space track | Roll a 6 or a combined 6 to enter space 1; advance both tokens to 30 |
-| Special spaces | Land on the spaces listed in [Special Spaces!](special-spaces). Observe movement, protection or skipped turns |
+| Special spaces | Land on the spaces listed in [Special Spaces](#special-spaces). Observe movement, protection or skipped turns |
 | Capturing tokens | Land on an opponent on a non-safe active space and observe its return to home |
 | Computer decision-making | Observe the computer's selected move after its dice roll |
 | Persistent results | Finish a game, inspect `game_stats.txt`, and finish another game to see cumulative totals |
